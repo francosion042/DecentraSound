@@ -14,10 +14,27 @@ contract Album is ERC1155, Ownable {
     * @dev Events:
     **/
 
+    /**
+    * @dev Structures:
+    **/
     struct Artist {
-        address artist;
+        address account;
         string name;
         string country;
+    }
+
+    struct Song {
+        uint256 price;
+        uint256 maxSupply;
+        uint256 currentSupply;
+    }
+
+    /**
+    * @dev Modifiers:
+    **/
+    modifier onlyArtist () {
+        require(msg.sender == artist.account, "Only the Artist of this Album can call this Function");
+        _;
     }
 
     /**
@@ -30,17 +47,15 @@ contract Album is ERC1155, Ownable {
 
     uint256 private _numberOfSongs = 0;
 
-    // a mapping of the song(token) ID to the supply count
-    mapping(uint256 => uint256) private _maxSongSupply;
-    mapping(uint256 => uint256) private _currentSongSupply;
-    mapping(uint256 => uint256) private _priceOfSong;
+    // a mapping of the song(token) ID to the Song
+    mapping(uint256 => Song) public songs;
 
     constructor 
     (
     
     string memory _name, 
     string memory _symbol, 
-    address _artist, 
+    address _artistAddress, 
     string memory _artistName, 
     string memory _artistCountry, 
     string memory _albumUrl
@@ -50,7 +65,7 @@ contract Album is ERC1155, Ownable {
         name = _name;
         symbol = _symbol;
 
-        artist = Artist({artist: _artist, name: _artistName, country: _artistCountry});
+        artist = Artist({account: _artistAddress, name: _artistName, country: _artistCountry});
 
     }
 
@@ -64,7 +79,7 @@ contract Album is ERC1155, Ownable {
         uint256 _songId, 
         uint256 _maxSupply, 
         uint256 _price
-        ) public onlyOwner 
+        ) public onlyArtist
     {
         
     }

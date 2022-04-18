@@ -25,16 +25,8 @@ contract Album is ERC1155, Ownable {
 
     struct Song {
         uint256 price;
-        uint256 maxSupply;
+        uint256 maximumSupply;
         uint256 currentSupply;
-    }
-
-    /**
-    * @dev Modifiers:
-    **/
-    modifier onlyArtist () {
-        require(msg.sender == artist.account, "Only the Artist of this Album can call this Function");
-        _;
     }
 
     /**
@@ -45,10 +37,11 @@ contract Album is ERC1155, Ownable {
 
     Artist public artist;
 
-    uint256 private _numberOfSongs = 0;
+    uint256 public numberOfSongs;
 
     // a mapping of the song(token) ID to the Song
     mapping(uint256 => Song) public songs;
+    
 
     constructor 
     (
@@ -70,7 +63,20 @@ contract Album is ERC1155, Ownable {
     }
 
     /**
-    * @dev Functions
+    * @dev Modifiers:
+    **/
+    modifier onlyArtist () {
+        require(msg.sender == artist.account, "Only the Artist of this Album can call this Function");
+        _;
+    }
+
+    modifier songExists (uint256 _songId) {
+        require(songs[_songId].maximumSupply > 0, "Song does not exist");
+        _;
+    }
+
+    /**
+    * @dev Function: 
     * @param _songId the ID of the song in the Album metadata
     * @param _maxSupply total number of suply you want to mint for the song
     * @param _price the base price of the song
@@ -81,9 +87,18 @@ contract Album is ERC1155, Ownable {
         uint256 _price
         ) public onlyArtist
     {
-        
+        songs[_songId] = Song({price: _price, maximumSupply: _maxSupply, currentSupply: 0});
+
+        numberOfSongs += 1;
     }
 
-    
+    /**
+    * @dev Function: for the artist to bring the song to live on the blockchain
+    * @param _songId the ID of the song in the Album metadata
+    * @param _amount number you want to mint for the song
+    **/
+    function mint(uint256 _songId, uint256 _amount) public onlyArtist {
+
+    }
 
 }

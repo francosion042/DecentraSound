@@ -97,8 +97,15 @@ contract Album is ERC1155, Ownable {
     * @param _songId the ID of the song in the Album metadata
     * @param _amount number you want to mint for the song
     **/
-    function mint(uint256 _songId, uint256 _amount) public onlyArtist {
+    function mint (
+        uint256 _songId, 
+        uint256 _amount
+    ) public onlyArtist songExists(_songId) 
+    {
+        require(songs[_songId].currentSupply + _amount <= songs[_songId].maximumSupply, "You cannot mint more than the maximum supply");
 
+        songs[_songId].currentSupply += _amount;
+        _mint(msg.sender, _songId, _amount, "");
     }
 
 }
